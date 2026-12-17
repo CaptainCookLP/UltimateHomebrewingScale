@@ -30,17 +30,11 @@ Tout se pilote avec la molette et son bouton ; l'application se met à jour par
 le Wi-Fi, et une batterie LiPo optionnelle rend la balance portable. Elle parle
 français ou anglais, en unités métriques, US ou impériales.
 
-## Documentation
+## Installer et mettre à jour
 
-Trois guides, en français et en anglais, à suivre dans l'ordre :
-
-1. [Guide d'installation matérielle](https://captaincooklp.github.io/UltimateHomebrewingScale/HardwareInstallationGuide/fr/) :
-   la liste d'achat, puis l'assemblage et le câblage.
-2. [Guide d'installation logicielle](https://captaincooklp.github.io/UltimateHomebrewingScale/SoftwareInstallationGuide/fr/) :
-   installer l'application depuis le navigateur, la connecter au Wi-Fi et à
-   Brewfather, calibrer la balance.
-3. [Guide d'utilisation](https://captaincooklp.github.io/UltimateHomebrewingScale/UserGuide/fr/) :
-   les commandes, puis chaque app pas à pas.
+Flashez le firmware depuis votre navigateur (Chrome ou Edge) sur
+[l'installateur web](https://captaincooklp.github.io/UltimateHomebrewingScale/). Ensuite, la balance se met à jour toute seule en
+Wi-Fi depuis les releases de ce dépôt.
 
 ## Contribuer
 

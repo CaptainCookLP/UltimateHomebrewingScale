@@ -204,7 +204,7 @@ jobs:
           files = staged_files(Path("../fs-user"))
           owner, repo = os.environ["GITHUB_REPOSITORY"].split("/", 1)
           web_download_base = (
-              "https://%s.github.io/%s/SoftwareInstallationGuide/latest"
+              "https://%s.github.io/%s/latest"
               % (owner.lower(), repo)
           )
 
