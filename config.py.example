@@ -62,6 +62,7 @@ HTTP_WEBHOOK_URL = ''
 HTTP_API_TOKEN = ''
 HTTP_LIVE_ENABLED = False
 HTTP_MEASUREMENT_INTERVAL_MS = 1000
+HTTP_FILL_DENSITY_G_L = 1010  # beer density for the filling volumeL estimate
 
 # Device identity and simulated hardware (reboot after changes).
 HOSTNAME = 'uhs-scale'

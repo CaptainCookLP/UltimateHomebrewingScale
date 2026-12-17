@@ -106,6 +106,7 @@ EDITABLE_KEYS = {
     'HTTP_API_TOKEN': {'type': 'str', 'default': '', 'label': 'HTTP Bearer token', 'max_len': 512},
     'HTTP_LIVE_ENABLED': {'type': 'bool', 'default': False, 'label': 'Send live measurements'},
     'HTTP_MEASUREMENT_INTERVAL_MS': {'type': 'int', 'default': 1000, 'label': 'Live interval (ms, minimum 1000)', 'min': 1000, 'max': 3600000},
+    'HTTP_FILL_DENSITY_G_L': {'type': 'int', 'default': 1010, 'label': 'Beer density for filling volume estimate (g/L)', 'min': 800, 'max': 1300},
     "BREWING_SOFTWARE": {
         "type": "enum",
         "choices": ["brewfather", "generic_http"],
@@ -133,6 +134,7 @@ EDITABLE_ORDER = [
     'HTTP_API_TOKEN',
     'HTTP_LIVE_ENABLED',
     'HTTP_MEASUREMENT_INTERVAL_MS',
+    'HTTP_FILL_DENSITY_G_L',
 
     "BREWFATHER_USER_ID",
     "BREWFATHER_API_KEY",
