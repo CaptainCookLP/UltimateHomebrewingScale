@@ -34,12 +34,12 @@ français ou anglais, en unités métriques, US ou impériales.
 
 Trois guides, en français et en anglais, à suivre dans l'ordre :
 
-1. [Guide d'installation matérielle](https://bnbbrewers.github.io/UltimateHomebrewingScale/HardwareInstallationGuide/fr/) :
+1. [Guide d'installation matérielle](https://captaincooklp.github.io/UltimateHomebrewingScale/HardwareInstallationGuide/fr/) :
    la liste d'achat, puis l'assemblage et le câblage.
-2. [Guide d'installation logicielle](https://bnbbrewers.github.io/UltimateHomebrewingScale/SoftwareInstallationGuide/fr/) :
+2. [Guide d'installation logicielle](https://captaincooklp.github.io/UltimateHomebrewingScale/SoftwareInstallationGuide/fr/) :
    installer l'application depuis le navigateur, la connecter au Wi-Fi et à
    Brewfather, calibrer la balance.
-3. [Guide d'utilisation](https://bnbbrewers.github.io/UltimateHomebrewingScale/UserGuide/fr/) :
+3. [Guide d'utilisation](https://captaincooklp.github.io/UltimateHomebrewingScale/UserGuide/fr/) :
    les commandes, puis chaque app pas à pas.
 
 ## Contribuer
@@ -49,7 +49,7 @@ UHS tourne sous UIFlow2 / MicroPython sur l'ESP32-S3 du M5Stack Dial.
 décrit le fonctionnement interne (séquence de démarrage, politique mémoire,
 mise à jour, watchdog et déblocage, veille, format de sauvegarde) et les
 outils de développement. Les questions et les bugs se signalent dans les
-[issues](https://github.com/bnbbrewers/UltimateHomebrewingScale/issues).
+[issues](https://github.com/CaptainCookLP/UltimateHomebrewingScale/issues).
 
 ## Licence
 
