@@ -1,7 +1,7 @@
 name: Publish the site
 
 # The only place that knows how to build the published site. Both callers
-# produce the same thing: documentation from the tip of main, web installer
+# produce the same thing: installer page from the tip of main, web installer
 # files from a published release. That is what makes the order between a docs
 # deployment and a promotion deployment irrelevant.
 on:
@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           rm -rf dist/pages
           mkdir -p dist/pages
-          cp -R docs/. dist/pages/
+          cp -R site/. dist/pages/
 
       # A Pages deployment replaces the whole site, so the web installer files
       # have to be put back on every deployment. They come from a published
@@ -55,7 +55,7 @@ jobs:
           FIRMWARE_TAG: ${{ inputs.firmware_tag }}
         run: |
           set -euo pipefail
-          latest_dir="dist/pages/SoftwareInstallationGuide/latest"
+          latest_dir="dist/pages/latest"
           mkdir -p "$latest_dir"
 
           tag="$FIRMWARE_TAG"

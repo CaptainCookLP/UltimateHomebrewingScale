@@ -29,17 +29,11 @@ Everything is driven from the dial and its button; the application updates
 itself over Wi-Fi, and an optional LiPo cell makes the scale portable. It speaks
 English or French, in metric, US or Imperial units.
 
-## Documentation
+## Install and update
 
-Three guides, in English and French, to follow in order:
-
-1. [Hardware Installation Guide](https://captaincooklp.github.io/UltimateHomebrewingScale/HardwareInstallationGuide/):
-   the shopping list, then the assembly and the wiring.
-2. [Software Installation Guide](https://captaincooklp.github.io/UltimateHomebrewingScale/SoftwareInstallationGuide/):
-   install the application from your browser, connect it to Wi-Fi and
-   Brewfather, calibrate the scale.
-3. [User Guide](https://captaincooklp.github.io/UltimateHomebrewingScale/UserGuide/):
-   the controls, then each app step by step.
+Flash the firmware from your browser (Chrome or Edge) at
+[the web installer](https://captaincooklp.github.io/UltimateHomebrewingScale/). Once installed, the scale updates itself over Wi-Fi
+from this repository's releases.
 
 ## Contributing
 

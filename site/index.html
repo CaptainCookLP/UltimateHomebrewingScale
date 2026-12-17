@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ultimate Homebrewing Scale: install</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem}</style>
+</head>
+<body>
+  <h1>Ultimate Homebrewing Scale</h1>
+  <p>Connect the M5Stack Dial by USB, click the button, choose the port and follow the prompts.
+  Choose to erase the device for a clean first install. Use Chrome or Edge on a computer.</p>
+  <esp-web-install-button manifest="latest/UHS-web-install-manifest.json">
+    <button slot="activate" type="button">Install the application</button>
+  </esp-web-install-button>
+</body>
+</html>
