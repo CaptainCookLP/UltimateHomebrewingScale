@@ -1,7 +1,8 @@
 from . import http_client
 
 
-REPO_OWNER = "bnbbrewers"
+# Devices update from this fork's releases (built by .github/workflows/release.yml).
+REPO_OWNER = "CaptainCookLP"
 REPO_NAME = "UltimateHomebrewingScale"
 GITHUB_API_BASE = "https://api.github.com"
 MANIFEST_ASSET_NAME = "uhs-update-manifest.json"

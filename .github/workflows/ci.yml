@@ -1,0 +1,51 @@
+name: Regression suites
+
+# Runs on every pull request and push to main, and is reused by release.yml so
+# a tag can only build firmware from a commit that passes the same checks.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: Ref to test
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (python tools/verify_*.py)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Syntax check of every runtime module
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files '*.py' | xargs python3 -m py_compile
+
+      - name: Run all verify suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for suite in tools/verify_*.py; do
+            echo "::group::$suite"
+            python3 -I "$suite" || failed=1
+            echo "::endgroup::"
+          done
+          exit $failed

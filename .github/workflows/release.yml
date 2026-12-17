@@ -28,8 +28,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A tag never builds firmware that fails the regression suites.
+  test:
+    name: Run the regression suites on the tagged commit
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.tag_name || github.ref }}
+
   build:
     name: Build the firmware from a tag on main
+    needs: test
     runs-on: ubuntu-latest
 
     steps:
@@ -194,9 +202,10 @@ jobs:
           archive_name = "UHS-app-files-%s.tar" % tag
           archive_path = Path(archive_name)
           files = staged_files(Path("../fs-user"))
+          owner, repo = os.environ["GITHUB_REPOSITORY"].split("/", 1)
           web_download_base = (
-              "https://bnbbrewers.github.io/UltimateHomebrewingScale"
-              "/SoftwareInstallationGuide/latest"
+              "https://%s.github.io/%s/SoftwareInstallationGuide/latest"
+              % (owner.lower(), repo)
           )
 
           build_manifest = {
@@ -227,8 +236,8 @@ jobs:
               "archive": {
                   "name": archive_name,
                   "url": (
-                      "https://github.com/bnbbrewers/UltimateHomebrewingScale/"
-                      "releases/download/%s/%s" % (tag, archive_name)
+                      "https://github.com/%s/%s/"
+                      "releases/download/%s/%s" % (owner, repo, tag, archive_name)
                   ),
                   "size": archive_path.stat().st_size,
                   "sha256": hashlib.sha256(archive_path.read_bytes()).hexdigest(),
