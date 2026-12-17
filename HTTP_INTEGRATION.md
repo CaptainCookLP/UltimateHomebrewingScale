@@ -1,5 +1,8 @@
 # Generic HTTP integration
 
+> For Brauwerk, the receiver contract in its `docs/SCALE_API.md` is authoritative;
+> the root `SCALE_API.md`/`UHS_FEATURE_REQUEST.md` are the original generic drafts.
+
 This implementation follows `UHS_FEATURE_REQUEST.md` and `SCALE_API.md`.
 Brewfather remains the default provider. No receiving application is required
 by name; the receiver implements the documented HTTP API v1 contract.
@@ -17,6 +20,7 @@ HTTP_API_TOKEN = "<opaque device token>"
 HTTP_WEBHOOK_URL = ""  # empty selects API base URL + /events
 HTTP_LIVE_ENABLED = True
 HTTP_MEASUREMENT_INTERVAL_MS = 1000
+HTTP_FILL_DENSITY_G_L = 1010
 ```
 
 Issue the device token with `batches:read` and `events:write` scopes. The client
@@ -90,9 +94,10 @@ zero mass; completed fills require positive mass. Filling stability is reported
 from the scale, rather than unconditionally claimed. A valid clock and an
 available outbox slot are checked before beginning a batch-associated fill.
 
-No `volumeL` is reported: the existing firmware's local volume/weight conversion
-is not treated as an independent beer-density measurement. The server can
-record a mass-only result for later review. Keg names are not invented API keg
+`filling.completed` reports `volumeL` as an explicit **estimate**: net mass
+divided by `HTTP_FILL_DENSITY_G_L` (default 1010 g/L, range 800-1300). It is not
+a measurement, so set the density for your beer. Cancelled fills report no volume.
+Receivers such as Brauwerk need `volumeL` to import the result. Keg names are not invented API keg
 IDs. This implementation does not add a separate keg-ID/density setting or
 remote actuator commands.
 
@@ -115,11 +120,14 @@ to pending files. Invalid staged files are retained for inspection.
   Exponential backoff is bounded at 300 seconds. `Retry-After` seconds and HTTP
   dates are respected even when longer. Successful traffic is capped at one
   event request per second.
-- HTTP 401/403 pauses transmission until the operator updates credentials or
-  permissions and reboots. Pending records stay on disk.
+- HTTP 401/403 pauses transmission and shows an error. Delivery is retried after
+  5 minutes (re-reading the stored token), so fixed credentials or scopes take
+  effect without a reboot. Pending records stay on disk.
 - Other validation/conflict errors retain the original file as `.blocked`.
   The launcher displays an actionable error, including `stale_plan` where
   relevant. Old results are never assigned a new plan version automatically.
+- A rejected live reading (e.g. 409 `stale_plan`) is dropped silently; only
+  completed results raise operator-visible errors.
 - Live readings have a monotonic sequence within each random session. They
   occupy one replaceable in-memory slot, are sampled at most once per configured
   interval (minimum one second), and are not written to flash. After an outage,

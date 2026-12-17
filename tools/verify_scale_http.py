@@ -238,13 +238,38 @@ class OutboxTests(unittest.TestCase):
         self.assertFalse(self.service.complete('filling.completed', 20))
         self.assertEqual(os.listdir(events.OUTBOX), [])
 
-    def test_net_mass_no_implicit_volume_and_cancelled_zero(self):
+    def test_cancelled_zero_has_no_volume(self):
         self.service.begin({'batchId': 'batch-1', 'planVersion': 'sha256:old'})
         self.assertTrue(self.service.complete('filling.cancelled', 0))
         payload = json.loads(self.payload())
-        self.assertNotIn('volumeL', payload)
+        self.assertNotIn('volumeL', payload)  # cancelled fills carry no volume
         self.assertEqual(payload['weight'], 0)
         self.assertEqual(payload['unit'], 'g')
+
+    def test_completed_filling_reports_explicit_density_estimate(self):
+        self.service.begin({'batchId': 'batch-1', 'planVersion': 'sha256:old'})
+        self.assertTrue(self.service.complete('filling.completed', 20200, True))
+        payload = json.loads(self.payload())
+        self.assertEqual(payload['volumeL'], 20.0)  # 20200 g / 1010 g/L
+        self.assertEqual(payload['weight'], 20200)
+
+    def test_auth_pause_resumes_without_reboot(self):
+        self.assertTrue(self.service.complete('weighing.completed', 20, True))
+        calls = []
+        def post(body):
+            calls.append(body)
+            if len(calls) == 1:
+                return 401, {'code': 'invalid_token'}, ''
+            return 201, {'schema': 1, 'accepted': True}, ''
+        self.service._post = post
+        self.run_worker(self.service, steps=500)
+        self.assertGreaterEqual(len(calls), 2)
+        self.assertEqual(len(list(Path(events.OUTBOX).glob('*.json'))), 0)
+
+    def test_live_stale_plan_is_silent(self):
+        self.service._post = lambda body: (409, {'code': 'stale_plan'}, '')
+        self.assertEqual(self.service.deliver('{}', live=True)[0], 'blocked')
+        self.assertIsNone(self.service.error)
 
     def test_capacity_preserves_existing_results(self):
         self.assertTrue(self.service.complete('weighing.completed', 20, True))
@@ -322,9 +347,10 @@ class FlowTests(unittest.TestCase):
 
     def test_portal_fields_and_bounds(self):
         fields = {row[0] for row in portal_html.FIELDS}
-        for key in ('HTTP_API_TOKEN', 'HTTP_API_BASE_URL', 'HTTP_WEBHOOK_URL', 'HTTP_LIVE_ENABLED'):
+        for key in ('HTTP_API_TOKEN', 'HTTP_API_BASE_URL', 'HTTP_WEBHOOK_URL', 'HTTP_LIVE_ENABLED', 'HTTP_FILL_DENSITY_G_L'):
             self.assertIn(key, fields)
         self.assertFalse(config_registry.validate_payload({'HTTP_MEASUREMENT_INTERVAL_MS': 999})[0])
+        self.assertFalse(config_registry.validate_payload({'HTTP_FILL_DENSITY_G_L': 100})[0])
         self.assertTrue(config_registry.validate_payload({'BREWING_SOFTWARE': 'generic_http'})[0])
         self.assertTrue(config_registry.validate_payload({'BREWING_SOFTWARE': 'brewfather'})[0])
 

@@ -20,6 +20,7 @@ FIELDS = (
     ('HTTP_API_TOKEN', 'HTTP Bearer token', 'password', ()),
     ('HTTP_LIVE_ENABLED', 'Send live measurements', 'checkbox', ()),
     ('HTTP_MEASUREMENT_INTERVAL_MS', 'Live interval (ms, minimum 1000)', 'number', ()),
+    ('HTTP_FILL_DENSITY_G_L', 'Beer density for filling volume estimate (g/L)', 'number', ()),
     ("BREWFATHER_USER_ID", "Brewfather user id", "text", ()),
     ("BREWFATHER_API_KEY", "Brewfather API key", "password", ()),
     ("GRAIN_WEIGHT_TOLERANCE", "Grain tolerance", "number", ()),
@@ -52,7 +53,7 @@ TABS = (
     )),
     ("brewing", "portal.tabs.brewing", "Brewing", (
         ("portal.sections.brewfather", "Brewfather", "a", ("BREWING_SOFTWARE", "BREWFATHER_USER_ID", "BREWFATHER_API_KEY")),
-        ("portal.sections.http", "Generic HTTP", "a", ('HTTP_INTEGRATION_ENABLED', 'HTTP_API_BASE_URL', 'HTTP_WEBHOOK_URL', 'HTTP_API_TOKEN', 'HTTP_LIVE_ENABLED', 'HTTP_MEASUREMENT_INTERVAL_MS')),
+        ("portal.sections.http", "Generic HTTP", "a", ('HTTP_INTEGRATION_ENABLED', 'HTTP_API_BASE_URL', 'HTTP_WEBHOOK_URL', 'HTTP_API_TOKEN', 'HTTP_LIVE_ENABLED', 'HTTP_MEASUREMENT_INTERVAL_MS', 'HTTP_FILL_DENSITY_G_L')),
         ("portal.sections.weighing", "Weighing", "g", ("GRAIN_WEIGHT_TOLERANCE", "HOP_WEIGHT_TOLERANCE")),
     )),
     ("kegs", "portal.tabs.kegs", "Kegs", (

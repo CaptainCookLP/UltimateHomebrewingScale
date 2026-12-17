@@ -18,6 +18,7 @@ from netcore import http_transport
 OUTBOX = "storage/scale_events"
 MAX_PENDING = 128
 MAX_BODY = 16384
+AUTH_RETRY_MS = 300000
 _clock_offset = None
 
 
@@ -93,6 +94,8 @@ class ScaleEvents:
         self.enabled = bool(runtime_debug.setting("HTTP_INTEGRATION_ENABLED", False))
         self.token = runtime_debug.setting("HTTP_API_TOKEN", "")
         self.live_enabled = runtime_debug.setting("HTTP_LIVE_ENABLED", False)
+        self.density_g_l = max(1, int(runtime_debug.setting("HTTP_FILL_DENSITY_G_L", 1010)))
+        self._resume_at = None
         self.interval = max(1000, int(runtime_debug.setting("HTTP_MEASUREMENT_INTERVAL_MS", 1000)))
         self.error = None
         self._live = None
@@ -197,6 +200,10 @@ class ScaleEvents:
             self.error = str(error)
             return False
 
+    def estimated_volume_l(self, net_g):
+        """Explicit estimate: net mass / configured beer density, in litres."""
+        return round(net_g / self.density_g_l, 2)
+
     def complete(self, kind, weight, stable=False, keg_id=None):
         if not self.enabled:
             return True
@@ -212,6 +219,10 @@ class ScaleEvents:
                 payload = self._payload(kind, weight, stable)
                 if keg_id:
                     payload["kegId"] = keg_id
+                if kind == "filling.completed":
+                    volume = self.estimated_volume_l(weight)
+                    if 0.01 <= volume <= 100000:
+                        payload["volumeL"] = volume
                 self._pending_body = json.dumps(payload)
             body = self._pending_body
             payload = json.loads(body)
@@ -258,7 +269,7 @@ class ScaleEvents:
         finally:
             http_transport.close_response(response)
 
-    def deliver(self, body):
+    def deliver(self, body, live=False):
         """One attempt, exposed for host-side fault-injection tests."""
         try:
             status, data, retry = self._post(body)
@@ -269,6 +280,7 @@ class ScaleEvents:
             code = data.get("code", "request_failed")
             if status in (401, 403):
                 self._paused = True
+                self._resume_at = ticks_add(ticks_ms(), AUTH_RETRY_MS)
                 self.error = ("Update API credentials (401)" if status == 401 else
                               "Grant required API scope (403)")
                 return "retry", 0
@@ -277,6 +289,8 @@ class ScaleEvents:
                 return "retry", delay
             if status in (200, 201):
                 return "retry", 0  # Missing acknowledgement: preserve payload.
+            if live:
+                return "blocked", 0  # Live readings are replaceable; never raise an error.
             self.error = ("Reload changed plan; old result retained (stale_plan)"
                           if code == "stale_plan" else "Review result: HTTP {} {}".format(status, code))
             return "blocked", 0
@@ -292,6 +306,13 @@ class ScaleEvents:
         remaining_wait = 0
         while self._running:
             time.sleep(0.1)
+            if self._paused and self._resume_at is not None and ticks_diff(ticks_ms(), self._resume_at) >= 0:
+                # Retry after 401/403 without a reboot; the operator may have fixed the token.
+                self.token = runtime_debug.setting("HTTP_API_TOKEN", self.token)
+                self._paused = False
+                self._resume_at = None
+                self._clock_checked = False
+                self._clock_next = ticks_ms()
             if self._paused or self._suspended or ticks_diff(ticks_ms(), wait_until) < 0:
                 continue
             if remaining_wait > 0:
@@ -315,6 +336,7 @@ class ScaleEvents:
                     except Exception as error:
                         if getattr(error, "status", 0) in (401, 403):
                             self._paused = True
+                            self._resume_at = ticks_add(ticks_ms(), AUTH_RETRY_MS)
                             self.error = "Check API credentials and scopes (HTTP {})".format(error.status)
                         self._clock_next = ticks_add(ticks_ms(), 60000)
                     finally:
@@ -331,7 +353,7 @@ class ScaleEvents:
                     self._live = None
                 if not body:
                     continue
-                result, retry = self.deliver(body)
+                result, retry = self.deliver(body, live=not path)
                 if result == "accepted":
                     if path:
                         os.remove(path)
