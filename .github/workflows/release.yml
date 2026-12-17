@@ -61,6 +61,8 @@ jobs:
           HEAD_SHA=$(git rev-parse HEAD)
           git merge-base --is-ancestor "$HEAD_SHA" origin/main
 
+      # ubuntu-latest ships a newer GCC than the pinned MicroPython expects: its
+      # new warnings, promoted to errors by -Werror, broke the build of v0.2.0.
       - name: Build pinned mpy-cross compiler
         shell: bash
         run: |
@@ -71,7 +73,7 @@ jobs:
             https://github.com/m5stack/uiflow-micropython.git \
             .ci-mpy-cross/uiflow-micropython
           git -C .ci-mpy-cross/uiflow-micropython submodule update --init --depth 1 micropython
-          make -C .ci-mpy-cross/uiflow-micropython/m5stack mpy-cross
+          make -C .ci-mpy-cross/uiflow-micropython/m5stack mpy-cross CFLAGS_EXTRA=-Wno-error
           test -x .ci-mpy-cross/uiflow-micropython/micropython/mpy-cross/build/mpy-cross
 
       - name: Install ESP-IDF Python tools
