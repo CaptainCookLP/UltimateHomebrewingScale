@@ -1,0 +1,52 @@
+name: Release every merge to main
+
+# Tags the next patch version, builds it and publishes it. The tag is created
+# with GITHUB_TOKEN, which does not trigger release.yml, so it is dispatched
+# explicitly with auto_publish. release.yml runs the regression suites first and
+# only publishes (and deploys the installer) if the build succeeds.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'site/**'
+      - '**.md'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/promote.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag and dispatch the release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create the next vX.Y.Z tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          latest="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)"
+          if [ -z "$latest" ]; then
+            next="v0.2.0"
+          else
+            IFS=. read -r major minor patch <<< "${latest#v}"
+            next="v${major}.${minor}.$((patch + 1))"
+          fi
+          echo "Tagging $next at $GITHUB_SHA (previous: ${latest:-none})"
+          git tag "$next" "$GITHUB_SHA"
+          git push origin "refs/tags/$next"
+          gh workflow run release.yml -f tag_name="$next" -f auto_publish=true

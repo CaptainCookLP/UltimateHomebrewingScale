@@ -14,9 +14,15 @@ on:
       tag_name:
         description: Tag to build
         required: true
+      auto_publish:
+        description: Publish the release and deploy the site once it is built
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   # Only the github context here. Workflow-level concurrency is evaluated
@@ -317,3 +323,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_prereleases.py
+
+  # Used by auto-release.yml: a tag or release made with GITHUB_TOKEN does not
+  # trigger other workflows, so the promotion is dispatched explicitly.
+  publish:
+    name: Publish the release and the site
+    if: github.event_name == 'workflow_dispatch' && inputs.auto_publish
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clear the pre-release flag and promote
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: |
+          set -euo pipefail
+          gh release edit "$TAG_NAME" --prerelease=false --latest
+          gh workflow run promote.yml -f tag_name="$TAG_NAME"
