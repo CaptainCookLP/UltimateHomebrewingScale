@@ -1,7 +1,7 @@
 # DOCS_STYLEGUIDE.md — charte graphique du site de documentation UHS
 
 Référence visuelle pour toutes les pages publiées sous `docs/` sur
-`https://bnbbrewers.github.io/UltimateHomebrewingScale/` : guides d'installation
+`https://captaincooklp.github.io/UltimateHomebrewingScale/` : guides d'installation
 logicielle et matérielle, versions `en/` et `fr/`, et toute page ajoutée plus tard.
 
 Ce document est la source de vérité. En cas de doute entre ce fichier et le code
@@ -175,7 +175,7 @@ Balises à ajouter dans le `<head>` de chaque page :
 <link rel="icon" type="image/png" sizes="32x32" href="/UltimateHomebrewingScale/assets/logo/uhs-logo-dark-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/UltimateHomebrewingScale/assets/logo/uhs-logo-dark-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/UltimateHomebrewingScale/assets/logo/uhs-logo-dark-180.png">
-<meta property="og:image" content="https://bnbbrewers.github.io/UltimateHomebrewingScale/assets/logo/uhs-logo-dark-1024.png">
+<meta property="og:image" content="https://captaincooklp.github.io/UltimateHomebrewingScale/assets/logo/uhs-logo-dark-1024.png">
 ```
 
 **Deux emplacements dans la page, et deux seulement.**

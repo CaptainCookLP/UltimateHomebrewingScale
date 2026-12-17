@@ -2,7 +2,7 @@
 
 How Ultimate Homebrewing Scale works inside, for contributors and for anyone
 recovering a device by hand. Building and using UHS is covered by the
-[documentation site](https://bnbbrewers.github.io/UltimateHomebrewingScale/).
+[documentation site](https://captaincooklp.github.io/UltimateHomebrewingScale/).
 
 ## Boot Sequence
 
@@ -70,7 +70,7 @@ complete firmware image and the differential update archive.
 
 The reference build targets a garage brewery: splashes, wet hands, no exposed
 wiring. The
-[Hardware Installation Guide](https://bnbbrewers.github.io/UltimateHomebrewingScale/HardwareInstallationGuide/)
+[Hardware Installation Guide](https://captaincooklp.github.io/UltimateHomebrewingScale/HardwareInstallationGuide/)
 lists the parts to buy; this section records why each was chosen and what a
 substitute has to respect.
 
