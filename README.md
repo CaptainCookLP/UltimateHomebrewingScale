@@ -25,6 +25,11 @@ weight.
 - **Settings**: a setup portal on your smartphone for Wi-Fi, Brewfather,
   kegs, updates and configuration backup.
 
+Instead of Brewfather, the scale can talk to any self-hosted brewing software
+over a generic HTTP API (for example Brauwerk): it fetches batches and weighing
+targets and reports weighings and keg fills. Setup and the event format are in
+[HTTP_INTEGRATION.md](HTTP_INTEGRATION.md).
+
 Everything is driven from the dial and its button; the application updates
 itself over Wi-Fi, and an optional LiPo cell makes the scale portable. It speaks
 English or French, in metric, US or Imperial units.

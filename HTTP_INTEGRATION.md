@@ -1,9 +1,9 @@
 # Generic HTTP integration
 
 > For Brauwerk, the receiver contract in its `docs/SCALE_API.md` is authoritative;
-> the root `SCALE_API.md`/`UHS_FEATURE_REQUEST.md` are the original generic drafts.
+> the root `SCALE_API.md` is the original generic draft.
 
-This implementation follows `UHS_FEATURE_REQUEST.md` and `SCALE_API.md`.
+This implementation follows [`SCALE_API.md`](SCALE_API.md).
 Brewfather remains the default provider. No receiving application is required
 by name; the receiver implements the documented HTTP API v1 contract.
 
