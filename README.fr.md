@@ -26,6 +26,12 @@ chaque pesée, des malts aux ajouts de houblon, et remplit vos fûts au poids.
 - **Config** : un portail de configuration sur smartphone pour le Wi-Fi,
   Brewfather, les fûts, les mises à jour et la sauvegarde de la configuration.
 
+À la place de Brewfather, la balance peut dialoguer avec n'importe quel
+logiciel de brassage auto-hébergé via une API HTTP générique (par exemple
+Brauwerk) : elle récupère les brassins et les quantités à peser, puis renvoie
+les pesées et les remplissages de fûts. La configuration et le format des
+événements sont décrits dans [HTTP_INTEGRATION.md](HTTP_INTEGRATION.md) (en anglais).
+
 Tout se pilote avec la molette et son bouton ; l'application se met à jour par
 le Wi-Fi, et une batterie LiPo optionnelle rend la balance portable. Elle parle
 français ou anglais, en unités métriques, US ou impériales.
